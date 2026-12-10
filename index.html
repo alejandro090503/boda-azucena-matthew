@@ -2551,6 +2551,7 @@ var _invitacionAnulada = false;                 // true si el organizador borró
 
 var _rsvpParams = new URLSearchParams(location.search);
 var _urlPara   = (_rsvpParams.get('para') || '').trim();
+var _nombrePanel = '';                            // nombre actual en el panel (si la renombraron, el link trae el viejo)
 var _rawPases  = parseInt(_rsvpParams.get('pases') || '1', 10);
 var _pasesAsignados = (isNaN(_rawPases) || _rawPases < 1 || _rawPases > 20) ? 1 : _rawPases;
 var _savedNames = [];
@@ -2621,7 +2622,7 @@ function _showQrsPending(){
 function _paintGreeting(){
   var g=document.getElementById('rsvpGreeting'); if(!g||!_urlPara) return;
   g.innerHTML =
-    '<p class="rsvp-greeting">¡Hola, '+_escHtml(_urlPara)+'!</p>'+
+    '<p class="rsvp-greeting">¡Hola, '+_escHtml(_nombrePanel||_urlPara)+'!</p>'+
     '<p class="rsvp-passes">Tienen <strong>'+_pasesAsignados+'</strong> '+(_pasesAsignados>1?'pases asignados':'pase asignado')+'</p>';
 }
 
@@ -2681,6 +2682,7 @@ function _collectNames(){
           if(resp && resp.ok) _invitacionNoDisponible();
           return;
         }
+        if(d.nombre && d.nombre !== _urlPara){ _nombrePanel = d.nombre; _paintGreeting(); }
         if(typeof d.pases === 'number' && d.pases > 0 && d.pases <= 20){
           _pasesAsignados = d.pases; _paintGreeting();
         }
